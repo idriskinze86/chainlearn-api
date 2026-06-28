@@ -86,8 +86,12 @@ export class CourseService {
     userId: string | null
   ): Promise<CourseDetail> {
     const course = await db.query.courses.findFirst({
-      where: eq(courses.id, courseId),
-    });
+  where: eq(courses.id, courseId),
+  with: {
+    modules: true,
+  },
+});
+
 
     if (!course || !course.isActive) {
       throw new NotFoundError("Course");
@@ -114,8 +118,8 @@ export class CourseService {
       enrolledCount: 0, // TODO: aggregate
       isEnrolled,
       contentHash: course.contentHash,
-      modules: [], // TODO: fetch from IPFS/content store
-      createdAt: course.createdAt,
+      modules: course.modules || [], // TODO: fetch from IPFS/content s>
+
     };
   }
 
